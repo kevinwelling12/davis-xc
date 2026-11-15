@@ -36,7 +36,8 @@ portal (../../jesuit-xc/web, read only, never change it); no shared code.
   the strict pre-meet expected time, shifted by how the rest of the field ran, and the 8-in-10 range), Meets (Report,
   Results, Team scores; races of the chosen gender), Projections (Section finals and State for every current runner of
   that gender, distinct places by projected time, with the measured field shift for that gender), Simulation
-  (section_sim.py results; the Boys D1 or Girls D1 race by the chip; scenarios as chips), Courses (after Meets; same design as Jesuit's: D.courses per gender,
+  (section_sim.py results; the Boys D1 or Girls D1 race by the chip; scenarios as chips; a final meet (s.final, CIF State)
+  has no To State column; s.note is shown as a note), Courses (after Meets; same design as Jesuit's: D.courses per gender,
   each course and distance vs the Section finals course with a bar, a Willow Hills 5K box converting to time there (starts at
   the middle of Davis's current top 7 for that gender), Aug-Sep reading, races and links, Davis races; filters Davis this season,
   Davis any year, all; course search), Model (strict backtest by gender

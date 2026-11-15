@@ -343,10 +343,11 @@ function shiftNote(c, g) {
 }
 function proj() {
   const el = $('#t-proj'), c = D.meta.champs.find(x => x.key === S.champ) || D.meta.champs[0];
+  if (!c) { el.innerHTML = `<h2>Projections</h2><p class="sub">No championship ahead this season.</p>`; return; }
   const list = R.filter(r => r.g === S.g && r.champs && r.champs[c.key]).sort((a, b) => a.champs[c.key][3] - b.champs[c.key][3]);
   const top5 = list.slice(0, 5).map(r => r.champs[c.key][0]);
   el.innerHTML = `<h2>Projections</h2>${gchips()}
-   <div class="bar">${chips(D.meta.champs.map(x => [x.key, x.label]), c.key, 'data-champ')}</div>
+   ${D.meta.champs.length > 1 ? `<div class="bar">${chips(D.meta.champs.map(x => [x.key, x.label]), c.key, 'data-champ')}</div>` : `<h3>${esc(c.label)}</h3>`}
    <p class="sub">${date(c.date)} · ${esc(c.course)} · ${distLabel(c.dist)} · ${c.temp}°F expected. Every ${OUR} ${gn(S.g).toLowerCase().replace(/s$/, '')} who raced this season, in projected order, so no two share a place.${shiftNote(c, S.g)} Who runs depends on qualifying.</p>
    ${top5.length === 5 ? `<div class="cards"><div class="card"><div class="k">Top 5 average</div><div class="v num">${fmt(top5.reduce((a, b) => a + b) / 5)}</div><div class="s">1-5 spread ${fmt0(top5[4] - top5[0])}</div></div></div>` : ''}
    <div class="tw"><table><thead><tr><th class="r">#</th><th>Runner</th><th class="r">Expected</th><th class="r">8 in 10</th><th class="r hide-s">Rating today</th></tr></thead><tbody>${list.map(r => { const p = r.champs[c.key];
@@ -369,20 +370,20 @@ function sim() {
   const col = i => i === 0 ? 'var(--bar-ours)' : `color-mix(in srgb, var(--bar) ${Math.max(15, 100 - i * 18)}%, transparent)`;
   const shift = s.field_shift && typeof s.field_shift === 'object' ? s.field_shift[dv] : s.field_shift;
   el.innerHTML = top + `
-   <p class="sub">${esc(dv)} · ${esc(s.meet.split(',')[0])} · ${date(s.date)} · ${esc(s.course)} · ${r.field} runners, ${s.n_sims.toLocaleString()} simulated races, model fitted through ${date(s.fit_through)}.${shift ? ` Times include the measured Section-day level (${gn(S.g).toLowerCase()} ${Math.abs(100 * shift).toFixed(1)}% ${shift < 0 ? 'faster' : 'slower'} than projected); places and scores do not depend on it.` : ''}</p>
-   ${/provisional/i.test(s.meet) ? '<div class="note">Provisional field: last year\'s teams in this division, each with its 7 best-rated runners this season. It will be rebuilt from the real qualifiers once Subsection results post.</div>' : ''}
+   <p class="sub">${esc(dv)} · ${esc(s.meet.split(',')[0])} · ${date(s.date)} · ${esc(s.course)} · ${r.field} runners, ${s.n_sims.toLocaleString()} simulated races, model fitted through ${date(s.fit_through)}.${shift ? ` Times include the measured ${s.final ? 'State' : 'Section'}-day level (${gn(S.g).toLowerCase()} ${Math.abs(100 * shift).toFixed(1)}% ${shift < 0 ? 'faster' : 'slower'} than projected); places and scores do not depend on it.` : ''}</p>
+   ${s.note ? `<div class="note">${esc(s.note)}</div>` : /provisional/i.test(s.meet) ? '<div class="note">Provisional field: last year\'s teams in this division, each with its 7 best-rated runners this season. It will be rebuilt from the real qualifiers once Subsection results post.</div>' : ''}
    <h3>Teams</h3>
-   <div class="tw"><table><thead><tr><th>Team</th><th class="r">Win</th><th>Place chances, 1st at left</th><th class="r hide-s">Points, 8 in 10</th><th class="r">To State</th></tr></thead><tbody>${r.teams.map(t =>
+   <div class="tw"><table><thead><tr><th>Team</th><th class="r">Win</th><th>Place chances, 1st at left</th><th class="r hide-s">Points, 8 in 10</th>${s.final ? '' : '<th class="r">To State</th>'}</tr></thead><tbody>${r.teams.map(t =>
     `<tr class="${t.team === OUR ? 'ours' : ''}"><td>${esc(t.team)}<span class="s">avg place ${t.place_dist.reduce((a, p, i) => a + p * (i + 1), 0).toFixed(1)}</span></td><td class="r num"><b>${pct(t.win)}</b></td>
      <td><div class="dist" title="${t.place_dist.map((p, i) => (i + 1) + ': ' + pct(p)).join(', ')}">${t.place_dist.map((p, i) => p > .004 ? `<span style="width:${100 * p}%;background:${col(i)}"></span>` : '').join('')}</div></td>
-     <td class="r num hide-s">${t.pts_med}<span class="s">${t.pts_lo}–${t.pts_hi}</span></td><td class="r num">${pct(t.state)}</td></tr>`).join('')}</tbody></table></div>
+     <td class="r num hide-s">${t.pts_med}<span class="s">${t.pts_lo}–${t.pts_hi}</span></td>${s.final ? '' : `<td class="r num">${pct(t.state)}</td>`}</tr>`).join('')}</tbody></table></div>
    <h3>${OUR} runners</h3>
    <div class="tw"><table><thead><tr><th>Runner</th><th class="r">Expected</th><th class="r hide-s">8 in 10</th><th class="r">Place</th><th class="r hide-s">Place 8 in 10</th><th class="r">Top 10</th></tr></thead><tbody>${r.runners.filter(x => x.Team === OUR).map(x => { const rr = R.find(y => y.name === x.name && y.g === S.g && y.current);
     return `<tr class="ours"><td>${rr ? nameBtn(rr) : esc(x.name)}<span class="s">gr ${esc(x.grade)}</span></td><td class="r num"><b>${fmt(x.pred)}</b></td><td class="r num hide-s">${fmt0(x.lo)}–${fmt0(x.hi)}</td><td class="r num">${x.place_med}</td><td class="r num hide-s">${x.place_lo}–${x.place_hi}</td><td class="r num">${pct(x.top10)}</td></tr>`; }).join('')}</tbody></table></div>
    <h3>Projected top 20</h3>
    <div class="tw"><table><thead><tr><th class="r">#</th><th>Runner</th><th>Team</th><th class="r">Expected</th><th class="r hide-s">Top 10</th></tr></thead><tbody>${r.runners.slice(0, 20).map(x =>
     `<tr class="${x.Team === OUR ? 'ours' : ''}"><td class="r num">${x.place_med}</td><td>${esc(x.name)}</td><td>${esc(x.Team)}</td><td class="r num">${fmt(x.pred)}</td><td class="r num hide-s">${pct(x.top10)}</td></tr>`).join('')}</tbody></table></div>
-   <p class="sub">Each simulated race draws every runner's time around their projection with their own spread. Unofficial scoring: teams of 5+, top 5 score, 6th and 7th displace. State: the top teams by this division's allocation, then up to ${s.indiv_to_state || 5} individuals not on those teams${s.indiv_max_place ? ', each finishing in the top ' + s.indiv_max_place : ''} (CIF State handbook). Places are distinct, ordered by projected time.</p>`;
+   <p class="sub">Each simulated race draws every runner's time around their projection with their own spread. Unofficial scoring: teams of 5+, top 5 score, 6th and 7th displace.${s.final ? '' : ` State: the top teams by this division's allocation, then up to ${s.indiv_to_state || 5} individuals not on those teams${s.indiv_max_place ? ', each finishing in the top ' + s.indiv_max_place : ''} (CIF State handbook).`} Places are distinct, ordered by projected time.</p>`;
   wire();
 }
 
