@@ -28,15 +28,17 @@ portal (../../jesuit-xc/web, read only, never change it); no shared code.
   wordmark; tabs and footer on devil-navy #142E54. Headings in sentence case (h2 28/34 brand-ink, h3 18/24 heading blue);
   tabs, chips and table heads 12 px 700 caps with 1 px tracking. Radius 4 px for controls, 8 px for cards; no left-border
   notes. Pressed chips devil-blue (light) or #A9AFFF with dark text (dark). Davis rows get a light devil-blue tint with a
-  blue left edge. Tokens on :root, dark under prefers-color-scheme guarded by :root:not([data-theme="light"]) and again
+  blue left edge, except in the Meets Report, where every row is Davis. On a phone the tab bar fades at the right edge
+  while tabs are off-screen. Long explanations sit in a "How ..." details block below the table (Roster, Courses). Tokens on :root, dark under prefers-color-scheme guarded by :root:not([data-theme="light"]) and again
   under :root[data-theme="dark"].
-- Boys and girls are separate everywhere: a Boys/Girls chip pair at the top of every tab sets one shared choice (S.g,
+- Boys and girls are separate everywhere: a Boys/Girls switch at the right of the navy tab bar (#gsw) sets one shared choice (S.g,
   saved in localStorage 'dx-ui' with the tab, runner, meet view and championship). Clicking a runner or race switches to
   its gender.
 - Tabs: Roster (rating = Willow Hills 5K today), Runner (chart of every race as a Willow Hills 5K on its day; history with
   the strict pre-meet expected time, shifted by how the rest of the field ran, and the 8-in-10 range), Meets (Report,
   Results, Team scores; races of the chosen gender), Projections (Section finals and State for every current runner of
-  that gender, distinct places by projected time, with the measured field shift for that gender), Simulation
+  that gender, distinct places by projected time, with the measured field shift for that gender; with no championship ahead it
+  shows the season's last meet: each Davis runner's morning projection (exp raw) vs the time run, and projected vs actual Davis order), Simulation
   (section_sim.py results; the Boys D1 or Girls D1 race by the chip; scenarios as chips; a final meet (s.final, CIF State)
   has no To State column; s.note is shown as a note), Courses (after Meets; same design as Jesuit's: D.courses per gender,
   each course and distance vs the Section finals course with a bar, a Willow Hills 5K box converting to time there (starts at
