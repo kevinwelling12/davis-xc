@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "montserrat",
+        "createdAt": "2026-12-01T04:32:24.495Z",
+        "reason": "Kevin's Davis High Athletics design system specifies Montserrat 500/700/800 (pipeline/CLAUDE.md, decisions 2026-11-07)"
+      }
+    ]
+  }
+}
