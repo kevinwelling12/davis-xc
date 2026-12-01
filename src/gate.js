@@ -58,13 +58,16 @@
     if (!meta.exists) throw new Error('No results have been published yet.');
     const m = meta.data();
     if (cached && cached.version === m.version && cached.gz) return { ...cached, text: await gunzip(cached.gz) };
+    // chunks are named after their version (prefix), so a publish in progress never mixes old and new pieces
     const parts = await Promise.all(Array.from({ length: m.chunks }, (_, i) =>
-      db.doc(`portals/${KEY}/chunks/${String(i).padStart(3, '0')}`).get()));
+      db.doc(`portals/${KEY}/chunks/${m.prefix || ''}${String(i).padStart(3, '0')}`).get()));
+    if (parts.some(p => !p.exists)) throw Object.assign(new Error('The results were being updated. Please try again.'), { code: 'updating' });
     const arrs = parts.map(p => p.data().data.toUint8Array()), all = new Uint8Array(arrs.reduce((n, a) => n + a.length, 0));
     let o = 0; arrs.forEach(a => { all.set(a, o); o += a.length; });
     const rec = { version: m.version, updated: m.updated, gz: all };   // saved compressed (about 1 MB); Safari handles that far better than a 10 MB string
+    const text = await gunzip(all);   // unzip before saving: a bad download is never kept on the device
     cachePut(KEY, rec);
-    return { ...rec, text: await gunzip(all) };
+    return { ...rec, text };
   }
   function runApp(text) {
     window.D = JSON.parse(text);

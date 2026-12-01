@@ -14,7 +14,8 @@ portal (../../jesuit-xc/web, read only, never change it); no shared code.
   Actions on push to main). Firebase project davis-xc: Google sign-in, Firestore (production mode) with rules from
   firestore.rules (paste into the console and Publish after editing), authorized domain kevinwelling12.github.io.
   src/firebase-config.js holds the public web config. Firestore: members/{email lowercase} {role: admin|coach, name,
-  added, by}; portals/xc {version, chunks, bytes, as_of, updated}; portals/xc/chunks/NNN {data: gzipped JSON}.
+  added, by}; portals/xc {version, prefix, chunks, bytes, as_of, updated}; portals/xc/chunks/<version>_NNN {data: gzipped JSON} (named by version
+  since 2026-11-30, so a publish never mixes pieces; this and the previous version are kept; the gate reads NNN when prefix is absent).
   Coaches and parent volunteers both get the coach role (same full view). Gate: saved copy in IndexedDB 'davis-xc',
   member memo 'dx-member', retry flag 'dx-retry', 20 s watchdog, version stamp in the footer.
 - Icons (src/static, copied to dist/ by build.py with manifest.webmanifest): the block D with devil from Kevin's design
